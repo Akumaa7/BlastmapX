@@ -1822,7 +1822,7 @@ canvas{width:100%;height:100%;display:block}
             updateStats();
         }
 
-        function drawShape(ctx, shape, x, y, size, fill, stroke) {
+        function drawShape(ctx, shape, x, y, size, fill, stroke, customStrokeWidth) {
             // "x": usado nos furos críticos/repasse — traço em X, sem preenchimento
             // de área, para poluir menos a visualização do que uma bolinha grande.
             if (shape === 'x') {
@@ -1839,7 +1839,7 @@ canvas{width:100%;height:100%;display:block}
 
             ctx.fillStyle = fill;
             ctx.strokeStyle = stroke;
-            ctx.lineWidth = 1.2 * (window.devicePixelRatio || 1);
+            ctx.lineWidth = customStrokeWidth != null ? customStrokeWidth : 1.2 * (window.devicePixelRatio || 1);
             ctx.beginPath();
             if (shape === 'triangle') {
                 ctx.moveTo(x, y - size * 1.2);
@@ -3961,7 +3961,9 @@ canvas{width:100%;height:100%;display:block}
                     else drawStatusMarker(c, 'x', q.x, q.y, r * 1.25, '#fff', fs * 1.6, 1);
                     drawStatusMarker(c, sts.style, q.x, q.y, r, sts.color, fs, 1);
                 } else {
-                    drawShape(c, st.shape, q.x, q.y, r, st.color, '#fff');
+                    // Na foto, a borda acompanha o tamanho do marcador. Não usar
+                    // devicePixelRatio aqui: o contexto já está escalado pelo visualizador.
+                    drawShape(c, st.shape, q.x, q.y, r, st.color, '#fff', Math.max(0.8, r * 0.10));
                     if (sts) drawStatusMarker(c, sts.style, q.x, q.y, r, sts.color, fs, 1);
                 }
                 if (lm === 'all' || (lm === 'crit' && o > 0)) {
