@@ -398,7 +398,7 @@ canvas{width:100%;height:100%;display:block}
 
         <div id="singleColorWrap" style="display:none;">
             <label for="singleColor">Cor dos furos:</label>
-            <input type="color" id="singleColor" value="#3A6B93">
+            <input type="color" id="singleColor" value="#8FE0A0">
         </div>
         <div id="legendBox" class="legend-wrap"></div>
         <div class="controls">
@@ -1219,7 +1219,7 @@ canvas{width:100%;height:100%;display:block}
         // Paleta de cores distintas para diferenciar grupos (prefixos).
         // Os dois primeiros tons (furos A e B, os mais comuns) são verdes em vez
         // de azuis, pra não se confundir com a cor padrão dos furos com água.
-        const GROUP_COLORS = ['#1FA34A', '#8FE0A0', '#f59e0b', '#a855f7', '#ec4899', '#eab308', '#14b8a6', '#f97316', '#6366f1', '#00b4d8'];
+        const GROUP_COLORS = ['#1FA34A', '#8FE0A0', '#f59e0b', '#a855f7', '#ec4899', '#eab308', '#14b8a6', '#f97316', '#8FE0A0', '#00b4d8'];
         // Formas disponíveis - combinadas com as cores dão muito mais que 60 combinações únicas
         const GROUP_SHAPES = ['circle', 'triangle', 'square', 'diamond', 'star', 'cross'];
 
@@ -1239,7 +1239,7 @@ canvas{width:100%;height:100%;display:block}
         let customGroupColors = {}; // cores escolhidas manualmente pelo usuário por prefixo - persistem entre atualizações
         let customGroupShapes = {}; // formas escolhidas manualmente por prefixo - persistem entre atualizações
         let customGroupSizes = {};  // multiplicador de tamanho escolhido manualmente por prefixo - persiste entre atualizações
-        let singleHoleColor = '#3A6B93'; // cor usada no modo "Padrão Único"
+        let singleHoleColor = '#8FE0A0'; // cor usada no modo "Padrão Único"
 
         function buildGroupStyles() {
             groupStyleMap = {};
