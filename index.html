@@ -4060,12 +4060,50 @@ canvas{width:100%;height:100%;display:block}
         }
         function photoDataChanged() { photo.sp = phSpacing(); photo.pairs = []; photo.pendPhoto = photo.pendHole = null; fitModel(); if (ph$('tabFoto').style.display !== 'none') photoShow(); }
 
+        // Padroniza a resolução de trabalho da foto: o maior lado sempre terá
+        // 4096 px, independentemente dos pixels/DPI do arquivo original.
+        // A calibração, os marcadores, a exportação e a textura 3D passam a usar
+        // esse mesmo espaço de coordenadas normalizado.
+        const PHOTO_WORKING_SIZE = 4096;
         function loadPhoto(f) {
             if (!f) return;
+            const sourceUrl = URL.createObjectURL(f);
             const im = new Image();
-            im.onload = () => { photo.img = im; if (photo.tex) photo.tex.dispose(); photo.tex = null; photo.c3 = null; photo.pairs = []; photo.pendPhoto = photo.pendHole = null; fitModel(); photoShow(); };
-            im.onerror = () => alert('Não consegui abrir essa imagem.');
-            im.src = URL.createObjectURL(f);
+            im.onload = () => {
+                const w = im.naturalWidth, h = im.naturalHeight;
+                if (!w || !h) { URL.revokeObjectURL(sourceUrl); alert('Não consegui abrir essa imagem.'); return; }
+                const scale = PHOTO_WORKING_SIZE / Math.max(w, h);
+                const width = Math.max(1, Math.round(w * scale));
+                const height = Math.max(1, Math.round(h * scale));
+                const cv = document.createElement('canvas');
+                cv.width = width; cv.height = height;
+                const ctx = cv.getContext('2d');
+                if (!ctx) { URL.revokeObjectURL(sourceUrl); alert('Não foi possível preparar essa foto.'); return; }
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(im, 0, 0, width, height);
+                cv.toBlob(blob => {
+                    URL.revokeObjectURL(sourceUrl);
+                    if (!blob) { alert('Não foi possível normalizar a resolução da foto.'); return; }
+                    const normalizedUrl = URL.createObjectURL(blob);
+                    const normalized = new Image();
+                    normalized.onload = () => {
+                        URL.revokeObjectURL(normalizedUrl);
+                        photo.img = normalized;
+                        if (photo.tex) photo.tex.dispose();
+                        photo.tex = null; photo.c3 = null;
+                        photo.pairs = []; photo.pendPhoto = photo.pendHole = null;
+                        fitModel(); photoShow();
+                    };
+                    normalized.onerror = () => {
+                        URL.revokeObjectURL(normalizedUrl);
+                        alert('Não foi possível preparar essa foto.');
+                    };
+                    normalized.src = normalizedUrl;
+                }, 'image/jpeg', 0.94);
+            };
+            im.onerror = () => { URL.revokeObjectURL(sourceUrl); alert('Não consegui abrir essa imagem.'); };
+            im.src = sourceUrl;
         }
         ph$('phDrop').addEventListener('click', () => ph$('phFile').click());
         ph$('phFile').addEventListener('change', e => loadPhoto(e.target.files[0]));
