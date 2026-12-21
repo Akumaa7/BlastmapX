@@ -275,6 +275,10 @@ canvas{width:100%;height:100%;display:block}
                 <textarea id="txtDepths" placeholder="5.4&#10;3.2&#10;0.5"></textarea>
             </div>
             <div class="input-block">
+                <label>Profundidades planejadas (m) — preenchidas automaticamente pelo CSV</label>
+                <textarea id="txtPlannedDepths" placeholder="6.0&#10;6.0&#10;6.0" readonly></textarea>
+            </div>
+            <div class="input-block">
                 <label>Quantidade de água (m)</label>
                 <textarea id="txtWater" placeholder="0.1&#10;2.1&#10;0.0"></textarea>
             </div>
@@ -290,6 +294,14 @@ canvas{width:100%;height:100%;display:block}
 
     <div class="card">
         <div class="card-title">Resumo da malha</div>
+        <div id="plannedCompareBox" style="display:none;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <b>Comparação com o planejado</b>
+                <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:13px;">Diferença mínima (m) <input id="plannedShortLimit" type="number" min="0" step="0.1" value="2" style="width:76px;margin:0;"></label>
+            </div>
+            <div id="plannedCompareStats" style="font-size:13px;color:var(--fg-2);margin-top:8px;"></div>
+            <div id="plannedShortList" style="font:12px/1.6 var(--mono);margin-top:6px;color:var(--fg-2);"></div>
+        </div>
         <div class="stats-grid">
             <div class="stat-card"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">Total de furos</div></div>
             <div class="stat-card"><div class="stat-val" id="stNorm">0</div><div class="stat-lbl">Normais</div></div>
@@ -726,7 +738,8 @@ canvas{width:100%;height:100%;display:block}
             x: ['x_measured', 'x', 'easting', 'este', 'x_medido', 'x_med'],
             y: ['y_measured', 'y', 'northing', 'norte', 'y_medido', 'y_med'],
             z: ['z_measured', 'z', 'elevation', 'elevacao', 'elevacao_medida', 'cota', 'cota_medida', 'altitude', 'z_medido', 'z_med'],
-            depth: ['length_measured', 'depth_measured', 'profundidade', 'profundidade_medida', 'length', 'comprimento', 'depth'],
+            depth: ['length_measured', 'depth_measured', 'profundidade_medida', 'comprimento_medido', 'profundidade', 'length', 'comprimento', 'depth'],
+            plannedDepth: ['length_planned', 'depth_planned', 'profundidade_planejada', 'comprimento_planejado', 'profundidade_projetada', 'length_design', 'depth_design'],
             water: ['water_measured', 'nivel_agua', 'nivel_de_agua', 'water', 'agua', 'agua_medida', 'water_level']
         };
 
@@ -767,7 +780,7 @@ canvas{width:100%;height:100%;display:block}
         let csvSeq = 1;
         let csvLastBuilt = '';     // retrato dos campos de texto logo após montar (pra saber se o usuário editou na mão)
         let csvLastAutoTitle = ''; // último título automático (pra não sobrescrever título que o usuário digitou)
-        const CSV_TXT_IDS = ['txtIds', 'txtDepths', 'txtWater', 'txtCoords'];
+        const CSV_TXT_IDS = ['txtIds', 'txtDepths', 'txtPlannedDepths', 'txtWater', 'txtCoords'];
 
         function esc(t) {
             return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -787,7 +800,7 @@ canvas{width:100%;height:100%;display:block}
         // Transforma as linhas de UM csv nas 4 colunas (ids, profundidades, água, coordenadas).
         function sourceFromRows(rows) {
             const usedCols = {};
-            const src = { ids: [], depths: [], water: [], coords: [], warnings: [], colSummary: '' };
+            const src = { ids: [], depths: [], plannedDepths: [], water: [], coords: [], warnings: [], colSummary: '' };
             let skipped = 0;
             let zFoundCount = 0;
 
@@ -797,6 +810,7 @@ canvas{width:100%;height:100%;display:block}
                 const yRes = pickCsvField(r, ...CSV_FIELD_CANDIDATES.y);
                 const zRes = pickCsvField(r, ...CSV_FIELD_CANDIDATES.z);
                 const depthRes = pickCsvField(r, ...CSV_FIELD_CANDIDATES.depth);
+                const plannedDepthRes = pickCsvField(r, ...CSV_FIELD_CANDIDATES.plannedDepth);
                 const waterRes = pickCsvField(r, ...CSV_FIELD_CANDIDATES.water);
 
                 if (idRes.key) usedCols.label = idRes.key;
@@ -804,6 +818,7 @@ canvas{width:100%;height:100%;display:block}
                 if (yRes.key) usedCols.y = yRes.key;
                 if (zRes.key) usedCols.z = zRes.key;
                 if (depthRes.key) usedCols.depth = depthRes.key;
+                if (plannedDepthRes.key) usedCols.plannedDepth = plannedDepthRes.key;
                 if (waterRes.key) usedCols.water = waterRes.key;
 
                 if (!xRes.value || !yRes.value || isNaN(parseFloat(String(xRes.value).replace(',', '.'))) || isNaN(parseFloat(String(yRes.value).replace(',', '.')))) {
@@ -817,6 +832,7 @@ canvas{width:100%;height:100%;display:block}
 
                 src.ids.push(idRes.value || '');
                 src.depths.push(depthRes.value || '');
+                src.plannedDepths.push(plannedDepthRes.value || '');
                 src.water.push(waterRes.value || '');
                 src.coords.push(`${xRes.value} ${yRes.value} ${zOk ? zNum : 0}`);
             });
@@ -831,7 +847,7 @@ canvas{width:100%;height:100%;display:block}
             else if (zFoundCount < n) src.warnings.push(`${n - zFoundCount} furo(s) sem cota Z — assumidos como 0m`);
             if (skipped > 0) src.warnings.push(`${skipped} linha(s) ignorada(s) por falta de X/Y`);
 
-            src.colSummary = `ID: ${usedCols.label || '—'} · X: ${usedCols.x || '—'} · Y: ${usedCols.y || '—'} · Z: ${usedCols.z || '—'} · Prof.: ${usedCols.depth || '—'} · Água: ${usedCols.water || '—'}`;
+            src.colSummary = `ID: ${usedCols.label || '—'} · X: ${usedCols.x || '—'} · Y: ${usedCols.y || '—'} · Z: ${usedCols.z || '—'} · Prof. real: ${usedCols.depth || '—'} · Planejada: ${usedCols.plannedDepth || '—'} · Água: ${usedCols.water || '—'}`;
             return src;
         }
 
@@ -839,13 +855,14 @@ canvas{width:100%;height:100%;display:block}
         // pra não se perderem quando o usuário importa um arquivo em seguida.
         function sourceFromTextareas() {
             const g = id => document.getElementById(id).value.trim().split(/\r?\n/);
-            const ids = g('txtIds'), depths = g('txtDepths'), water = g('txtWater'), coords = g('txtCoords');
-            const n = Math.max(ids.length, depths.length, water.length, coords.length);
-            const src = { id: csvSeq++, name: 'Dados colados', manual: true, ids: [], depths: [], water: [], coords: [], warnings: [], colSummary: '' };
+            const ids = g('txtIds'), depths = g('txtDepths'), plannedDepths = g('txtPlannedDepths'), water = g('txtWater'), coords = g('txtCoords');
+            const n = Math.max(ids.length, depths.length, plannedDepths.length, water.length, coords.length);
+            const src = { id: csvSeq++, name: 'Dados colados', manual: true, ids: [], depths: [], plannedDepths: [], water: [], coords: [], warnings: [], colSummary: '' };
             for (let i = 0; i < n; i++) {
                 if (!(coords[i] || '').trim()) continue;
                 src.ids.push((ids[i] || '').trim());
                 src.depths.push((depths[i] || '').trim());
+                src.plannedDepths.push((plannedDepths[i] || '').trim());
                 src.water.push((water[i] || '').trim());
                 src.coords.push(coords[i].trim());
             }
@@ -855,7 +872,7 @@ canvas{width:100%;height:100%;display:block}
         // Soma todas as fontes nos campos de texto. Furo repetido (mesmo ID e mesma
         // posição) conta uma vez só — útil quando dois arquivos se sobrepõem.
         function rebuildTextFromSources() {
-            const out = { ids: [], depths: [], water: [], coords: [] };
+            const out = { ids: [], depths: [], plannedDepths: [], water: [], coords: [] };
             const seen = new Set();
             const labelSources = new Map();
             let dupes = 0;
@@ -877,6 +894,7 @@ canvas{width:100%;height:100%;display:block}
                     }
                     out.ids.push(s.ids[i]);
                     out.depths.push(s.depths[i]);
+                    out.plannedDepths.push((s.plannedDepths || [])[i] || '');
                     out.water.push(s.water[i]);
                     out.coords.push(s.coords[i]);
                     s.count++;
@@ -885,6 +903,7 @@ canvas{width:100%;height:100%;display:block}
 
             document.getElementById('txtIds').value = out.ids.join('\n');
             document.getElementById('txtDepths').value = out.depths.join('\n');
+            document.getElementById('txtPlannedDepths').value = out.plannedDepths.join('\n');
             document.getElementById('txtWater').value = out.water.join('\n');
             document.getElementById('txtCoords').value = out.coords.join('\n');
             csvLastBuilt = csvTxtSnapshot();
@@ -1041,10 +1060,11 @@ canvas{width:100%;height:100%;display:block}
         function processManualData() {
             const rawIds = document.getElementById('txtIds').value.trim().split(/\r?\n/);
             const rawDepths = document.getElementById('txtDepths').value.trim().split(/\r?\n/);
+            const rawPlannedDepths = document.getElementById('txtPlannedDepths').value.trim().split(/\r?\n/);
             const rawWater = document.getElementById('txtWater').value.trim().split(/\r?\n/);
             const rawCoords = document.getElementById('txtCoords').value.trim().split(/\r?\n/);
 
-            const linesCount = Math.max(rawIds.length, rawDepths.length, rawWater.length, rawCoords.length);
+            const linesCount = Math.max(rawIds.length, rawDepths.length, rawPlannedDepths.length, rawWater.length, rawCoords.length);
             if (!rawCoords[0]) {
                 logBox.innerText = "Erro: Cole ao menos a coluna de COORDENADAS.";
                 return;
@@ -1055,6 +1075,8 @@ canvas{width:100%;height:100%;display:block}
                 const label = rawIds[i] ? rawIds[i].trim() : `F-${i+1}`;
                 const depthStr = rawDepths[i] ? rawDepths[i].trim().replace(',', '.') : '10';
                 const depth = parseFloat(depthStr);
+                const plannedStr = rawPlannedDepths[i] ? rawPlannedDepths[i].trim().replace(',', '.') : '';
+                const plannedDepth = plannedStr !== '' ? parseFloat(plannedStr) : null;
 
                 const waterStr = rawWater[i] ? rawWater[i].trim().replace(',', '.') : '';
                 const water = waterStr !== '' ? parseFloat(waterStr) : null;
@@ -1075,7 +1097,7 @@ canvas{width:100%;height:100%;display:block}
                 if (!isNaN(x) && !isNaN(y) && !isNaN(depth)) {
                     const prefix = label.replace(/[^a-zA-Z]/g, '').toUpperCase() || 'A';
                     const waterVal = (water !== null && !isNaN(water)) ? water : null;
-                    holes.push({ label, x, y, z, depth, water: waterVal, prefix });
+                    holes.push({ label, x, y, z, depth, plannedDepth: (plannedDepth !== null && Number.isFinite(plannedDepth) && plannedDepth > 0) ? plannedDepth : null, water: waterVal, prefix });
                 }
             }
 
@@ -2115,9 +2137,46 @@ canvas{width:100%;height:100%;display:block}
                 drawLabel(ctx, parts, pos.x, pos.y, dpr * labelScale, '#e2e8f0', 9);
             }
 
+            drawPlannedShortHighlights(ctx, toScreen, dpr, labelScale);
             renderRegionsAndLitho(ctx, toScreen, dpr,
                 document.getElementById('chkShowRegions').checked,
                 document.getElementById('chkShowLitho').checked);
+        }
+
+        function getPlannedShortLimit() {
+            const el = document.getElementById('plannedShortLimit');
+            const n = el ? parseFloat(el.value) : 2;
+            return Number.isFinite(n) && n >= 0 ? n : 2;
+        }
+        function plannedShortDifference(h) {
+            return Number.isFinite(h.plannedDepth) ? h.plannedDepth - h.depth : null;
+        }
+        function isPlannedShort(h) {
+            const diff = plannedShortDifference(h);
+            return diff !== null && diff >= getPlannedShortLimit();
+        }
+        function updatePlannedComparison() {
+            const box = document.getElementById('plannedCompareBox');
+            const stats = document.getElementById('plannedCompareStats');
+            const list = document.getElementById('plannedShortList');
+            const comparable = holes.filter(h => Number.isFinite(h.plannedDepth));
+            if (!box || !comparable.length) { if (box) box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            const shorts = comparable.filter(isPlannedShort).sort((a,b) => plannedShortDifference(b)-plannedShortDifference(a));
+            const missing = holes.length - comparable.length;
+            stats.innerHTML = '<b>' + shorts.length + '</b> short(s) de ' + comparable.length + ' furo(s) comparáveis' + (missing ? ' · ' + missing + ' sem profundidade planejada' : '') + ' · limite: ' + getPlannedShortLimit().toFixed(1) + ' m';
+            list.innerHTML = shorts.length ? shorts.map(h => '<div style="color:#f87171">' + esc(h.label) + ' — real ' + h.depth.toFixed(2) + ' m / planejado ' + h.plannedDepth.toFixed(2) + ' m / faltam ' + plannedShortDifference(h).toFixed(2) + ' m</div>').join('') : '<span style="color:var(--fg-3)">Nenhum short acima do limite.</span>';
+        }
+        function drawPlannedShortHighlights(ctx, toScreen, dpr, labelScale) {
+            holes.filter(isPlannedShort).forEach(h => {
+                const p = toScreen(h.x, h.y);
+                const diff = plannedShortDifference(h);
+                ctx.save();
+                ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 2.2 * dpr;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 8.5 * dpr, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+                drawLabel(ctx, { id: h.label, depth: '-' + diff.toFixed(1) + 'm' }, p.x, p.y - 11 * dpr, dpr * labelScale, '#ff6259', 8);
+            });
         }
 
         function drawGrid(ctx, w, h, dpr, bg) {
@@ -2160,6 +2219,7 @@ canvas{width:100%;height:100%;display:block}
         function updateStatsCounts() {
             const cutoff = getShortCutoff();
             const longCutoff = getLongCutoff();
+            updatePlannedComparison();
             const total = holes.length;
             const crit = holes.filter(h => isShortHole(h)).length;
             const long = holes.filter(h => isLongHole(h)).length;
@@ -2319,7 +2379,8 @@ canvas{width:100%;height:100%;display:block}
                 tooltip.style.left = `${clientX - rect.left + 6}px`;
                 tooltip.style.top = `${clientY - rect.top - 40}px`;
                 const waterLine = (closest.water !== null && !isNaN(closest.water)) ? `<br>Água: <b>${closest.water.toFixed(1)}m</b>` : '';
-                tooltip.innerHTML = `<b>${closest.label}</b> | Prof: <b>${closest.depth.toFixed(2)}m</b><br>X: ${closest.x.toFixed(2)} | Y: ${closest.y.toFixed(2)}${waterLine}`;
+                const plannedLine = Number.isFinite(closest.plannedDepth) ? `<br>Planejado: <b>${closest.plannedDepth.toFixed(2)}m</b><br>Diferença: <b style="color:${closest.plannedDepth-closest.depth >= getPlannedShortLimit() ? '#f87171' : '#4ade80'}">${(closest.plannedDepth-closest.depth >= 0 ? '+' : '')}${(closest.plannedDepth-closest.depth).toFixed(2)}m</b>` : '';
+                tooltip.innerHTML = `<b>${closest.label}</b> | Prof. real: <b>${closest.depth.toFixed(2)}m</b>${plannedLine}<br>X: ${closest.x.toFixed(2)} | Y: ${closest.y.toFixed(2)}${waterLine}`;
             } else {
                 tooltip.style.display = 'none';
             }
@@ -3149,6 +3210,7 @@ canvas{width:100%;height:100%;display:block}
         // no HTML) para funcionar em navegadores e visualizadores que bloqueiam handlers
         // inline por segurança (CSP).
         document.getElementById('btnGenerate').addEventListener('click', processManualData);
+        document.getElementById('plannedShortLimit').addEventListener('input', () => { updatePlannedComparison(); render(); });
         document.getElementById('btnFit').addEventListener('click', fit);
         document.getElementById('mapZoom').addEventListener('input', (e) => {
             if (document.getElementById('chkAutoZoom').checked) return; // slider fica travado no modo automático
