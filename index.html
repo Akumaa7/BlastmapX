@@ -4014,7 +4014,9 @@ canvas{width:100%;height:100%;display:block}
             if (!photo.H || !holes.length) return;
             const mode = ph$('phFilter').value, lm = ph$('phLabels').value, size = parseFloat(ph$('phSize').value) || 1;
             const r = Math.min(80, Math.max(3, 0.2 * photo.sp * phPxPerM())) * size, fs = r / 4.5;
-            const lvl = h => isShortHole(h) ? 2 : isLongHole(h) ? 1 : 0;
+            // Na foto, os shorts por diferença do planejado também entram
+            // como críticos, mesmo que não sejam short pela classificação antiga.
+            const lvl = h => (isPlannedShort(h) || isShortHole(h)) ? 2 : isLongHole(h) ? 1 : 0;
             const ok = h => mode === 'all' || (mode === 'crit' && lvl(h) > 0) || (mode === 'short' && lvl(h) === 2) || (mode === 'long' && lvl(h) === 1) || (mode === 'water' && hasWater(h));
             const list = holes.filter(ok).sort((a, b) => lvl(a) - lvl(b));
             for (const h of list) {
@@ -4031,11 +4033,25 @@ canvas{width:100%;height:100%;display:block}
                     if (sts) drawStatusMarker(c, sts.style, q.x, q.y, r, sts.color, fs, 1);
                 }
                 if (lm === 'all' || (lm === 'crit' && o > 0)) {
-                    const t = buildLabelParts(h, o > 0);
-                    if (t) {
-                        c.textAlign = 'center'; c.lineJoin = 'round'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.85)';
-                        if (t.id) { c.font = `bold ${fs * 8}px sans-serif`; c.lineWidth = fs * 1.6; c.strokeText(t.id, q.x, q.y - r - fs * 2); c.fillText(t.id, q.x, q.y - r - fs * 2); }
-                        if (t.depth) { c.font = `bold ${fs * 7}px sans-serif`; c.lineWidth = fs * 1.4; c.strokeText(t.depth, q.x, q.y + r + fs * 8); c.fillText(t.depth, q.x, q.y + r + fs * 8); }
+                    c.textAlign = 'center'; c.lineJoin = 'round';
+                    if (isPlannedShort(h)) {
+                        // Destaque e diferença real x planejado também na foto exportada.
+                        c.beginPath(); c.arc(q.x, q.y, r + fs * 2.2, 0, Math.PI * 2);
+                        c.strokeStyle = '#ff3b30'; c.lineWidth = Math.max(1.5, fs * 1.5); c.stroke();
+                        const diff = plannedShortDifference(h);
+                        c.fillStyle = '#ff6259'; c.strokeStyle = 'rgba(0,0,0,.9)';
+                        c.font = `bold ${fs * 8}px sans-serif`; c.lineWidth = fs * 1.8;
+                        c.strokeText(h.label, q.x, q.y - r - fs * 2); c.fillText(h.label, q.x, q.y - r - fs * 2);
+                        const diffLabel = '-' + diff.toFixed(1) + 'm';
+                        c.font = `bold ${fs * 7}px sans-serif`; c.lineWidth = fs * 1.6;
+                        c.strokeText(diffLabel, q.x, q.y + r + fs * 8); c.fillText(diffLabel, q.x, q.y + r + fs * 8);
+                    } else {
+                        const t = buildLabelParts(h, o > 0);
+                        if (t) {
+                            c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.85)';
+                            if (t.id) { c.font = `bold ${fs * 8}px sans-serif`; c.lineWidth = fs * 1.6; c.strokeText(t.id, q.x, q.y - r - fs * 2); c.fillText(t.id, q.x, q.y - r - fs * 2); }
+                            if (t.depth) { c.font = `bold ${fs * 7}px sans-serif`; c.lineWidth = fs * 1.4; c.strokeText(t.depth, q.x, q.y + r + fs * 8); c.fillText(t.depth, q.x, q.y + r + fs * 8); }
+                        }
                     }
                 }
                 c.restore();
