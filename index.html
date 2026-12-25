@@ -152,7 +152,12 @@ button{font-family:var(--sans)}
 .region-manual-wrap{gap:8px}
 .litho-item{margin-bottom:8px}
 
-#canvas-box{position:relative;width:100%;height:min(64vh,580px);min-height:360px;background:var(--bg);border-radius:16px;border:1px solid var(--line-2);overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+#canvas-box{position:relative;width:min(100%,560px);aspect-ratio:1;height:auto;min-height:0;margin:0 auto;background:var(--bg);border-radius:16px;border:1px solid var(--line-2);overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+#btnMapFullscreen{position:absolute;top:10px;right:10px;z-index:120;display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.22);border-radius:11px;background:rgba(10,10,11,.72);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#btnMapFullscreen svg{width:19px;height:19px}
+#canvas-box:fullscreen,#canvas-box.map-fullscreen-fallback{position:fixed;inset:0;z-index:2000;width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:var(--bg)}
+#canvas-box:fullscreen canvas,#canvas-box.map-fullscreen-fallback canvas{width:100%;height:100%}
+#canvas-box:fullscreen #btnMapFullscreen,#canvas-box.map-fullscreen-fallback #btnMapFullscreen{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
 canvas{width:100%;height:100%;display:block}
 #tooltip,#tooltip3d{position:absolute;display:none;background:rgba(24,25,26,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);padding:8px 11px;border-radius:10px;font:12px/1.6 var(--mono);border:1px solid var(--line-2);pointer-events:none;z-index:100;white-space:nowrap}
 
@@ -246,7 +251,7 @@ canvas{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-    <header class="masthead"><svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient><clipPath id="bmc"><rect width="44" height="44" rx="12"/></clipPath></defs><rect width="44" height="44" rx="12" fill="url(#bm)"/><g clip-path="url(#bmc)"><circle class="bm-shock" cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="1.6"/></g><g class="bm-x" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M13 13L22 22"/><path d="M31 13L22 22"/><path d="M13 31L22 22"/><path d="M31 31L22 22"/></g><g fill="#fff"><circle class="bm-edge" style="--d:1" cx="22" cy="13" r="1.7"/><circle class="bm-edge" style="--d:1" cx="13" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="31" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="22" cy="31" r="1.7"/><circle class="bm-dot" style="--d:0" cx="13" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="31" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="13" cy="31" r="3"/><circle class="bm-dot" style="--d:2" cx="31" cy="31" r="3"/></g><circle cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="22" r="1.8" fill="#fff"/></svg><div class="brand-text"><h1 aria-label="Blastmap X"><span aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">l</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">s</span><span class="ch" style="--i:4">t</span><span class="ch" style="--i:5">m</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">p</span></span><span class="bx" aria-hidden="true">X</span></h1><p>Malha de perfuração em Serra Norte</p></div><div class="brand-side"><span class="enaex" role="img" aria-label="ENAEX"><span class="enaex-word">ENAE<svg class="enaex-x" viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="enx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient></defs><path d="M10.5 1.5L1.5 10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M1.5 1.5L10.5 10.5" stroke="url(#enx)" stroke-width="2.4" stroke-linecap="round"/></svg></span><i class="enaex-bar"></i></span><span class="pill">D&amp;B</span><span class="app-version" title="Identificador da versão do código carregado">v2026.12.25.12</span></div></header>
+    <header class="masthead"><svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient><clipPath id="bmc"><rect width="44" height="44" rx="12"/></clipPath></defs><rect width="44" height="44" rx="12" fill="url(#bm)"/><g clip-path="url(#bmc)"><circle class="bm-shock" cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="1.6"/></g><g class="bm-x" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M13 13L22 22"/><path d="M31 13L22 22"/><path d="M13 31L22 22"/><path d="M31 31L22 22"/></g><g fill="#fff"><circle class="bm-edge" style="--d:1" cx="22" cy="13" r="1.7"/><circle class="bm-edge" style="--d:1" cx="13" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="31" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="22" cy="31" r="1.7"/><circle class="bm-dot" style="--d:0" cx="13" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="31" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="13" cy="31" r="3"/><circle class="bm-dot" style="--d:2" cx="31" cy="31" r="3"/></g><circle cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="22" r="1.8" fill="#fff"/></svg><div class="brand-text"><h1 aria-label="Blastmap X"><span aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">l</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">s</span><span class="ch" style="--i:4">t</span><span class="ch" style="--i:5">m</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">p</span></span><span class="bx" aria-hidden="true">X</span></h1><p>Malha de perfuração em Serra Norte</p></div><div class="brand-side"><span class="enaex" role="img" aria-label="ENAEX"><span class="enaex-word">ENAE<svg class="enaex-x" viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="enx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient></defs><path d="M10.5 1.5L1.5 10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M1.5 1.5L10.5 10.5" stroke="url(#enx)" stroke-width="2.4" stroke-linecap="round"/></svg></span><i class="enaex-bar"></i></span><span class="pill">D&amp;B</span><span class="app-version" title="Identificador da versão do código carregado">v2026.12.25.13</span></div></header>
 
     <div class="tab-bar">
         <button type="button" class="tab-btn active" id="tabBtnMapa">Mapa</button>
@@ -368,6 +373,7 @@ canvas{width:100%;height:100%;display:block}
         <div id="canvas-box">
             <canvas id="drillMap"></canvas>
             <div id="tooltip"></div>
+            <button type="button" id="btnMapFullscreen" aria-label="Abrir mapa em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
         </div>
 
         <div>
@@ -697,6 +703,26 @@ canvas{width:100%;height:100%;display:block}
             render();
         }
         window.addEventListener('resize', initCanvasSize);
+        const mapFullscreenBtn = document.getElementById('btnMapFullscreen');
+        mapFullscreenBtn.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement === canvasBox || canvasBox.classList.contains('map-fullscreen-fallback')) {
+                    if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+                    canvasBox.classList.remove('map-fullscreen-fallback');
+                } else if (canvasBox.requestFullscreen) {
+                    await canvasBox.requestFullscreen();
+                } else {
+                    canvasBox.classList.add('map-fullscreen-fallback');
+                }
+            } catch (_) {
+                canvasBox.classList.toggle('map-fullscreen-fallback');
+            }
+            requestAnimationFrame(initCanvasSize);
+        });
+        document.addEventListener('fullscreenchange', () => requestAnimationFrame(initCanvasSize));
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') canvasBox.classList.remove('map-fullscreen-fallback');
+        });
 
         // --- Importação de CSV (Blastscout) ----------------------------------
         // O equipamento sempre exporta as mesmas colunas, mas às vezes os
