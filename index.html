@@ -93,6 +93,12 @@ input[type=checkbox]:checked{background:#f4f4f6 url("data:image/svg+xml,%3Csvg x
 .csv-del{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(255,97,97,.35);background:rgba(255,97,97,.10);color:var(--red);font-size:15px;line-height:1;cursor:pointer}
 .csv-del:hover{background:rgba(255,97,97,.2)}
 .csv-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--fg-3)}
+.csv-clash-warning{margin-top:8px;border:1px solid rgba(255,197,51,.28);border-radius:10px;background:rgba(255,197,51,.06);color:var(--fg-2);font:12px/1.5 var(--sans)}
+.csv-clash-warning summary{padding:8px 10px;cursor:pointer;list-style:none;font-weight:600;color:#fbbf24}
+.csv-clash-warning summary::-webkit-details-marker{display:none}
+.csv-clash-warning summary::after{content:'＋';float:right;color:var(--fg-3)}
+.csv-clash-warning[open] summary::after{content:'−'}
+.csv-clash-ids{padding:0 10px 9px;color:var(--fg-2);overflow-wrap:anywhere}
 .csv-clear{background:none;border:0;color:var(--red);font-size:12.5px;cursor:pointer;padding:4px 2px}
  #logBox:empty{display:none}\n#logBox{background:#0c0c0d;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.55 var(--mono);color:var(--fg-3);min-height:42px}
 
@@ -251,7 +257,7 @@ canvas{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-    <header class="masthead"><svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient><clipPath id="bmc"><rect width="44" height="44" rx="12"/></clipPath></defs><rect width="44" height="44" rx="12" fill="url(#bm)"/><g clip-path="url(#bmc)"><circle class="bm-shock" cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="1.6"/></g><g class="bm-x" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M13 13L22 22"/><path d="M31 13L22 22"/><path d="M13 31L22 22"/><path d="M31 31L22 22"/></g><g fill="#fff"><circle class="bm-edge" style="--d:1" cx="22" cy="13" r="1.7"/><circle class="bm-edge" style="--d:1" cx="13" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="31" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="22" cy="31" r="1.7"/><circle class="bm-dot" style="--d:0" cx="13" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="31" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="13" cy="31" r="3"/><circle class="bm-dot" style="--d:2" cx="31" cy="31" r="3"/></g><circle cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="22" r="1.8" fill="#fff"/></svg><div class="brand-text"><h1 aria-label="Blastmap X"><span aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">l</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">s</span><span class="ch" style="--i:4">t</span><span class="ch" style="--i:5">m</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">p</span></span><span class="bx" aria-hidden="true">X</span></h1><p>Malha de perfuração em Serra Norte</p></div><div class="brand-side"><span class="enaex" role="img" aria-label="ENAEX"><span class="enaex-word">ENAE<svg class="enaex-x" viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="enx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient></defs><path d="M10.5 1.5L1.5 10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M1.5 1.5L10.5 10.5" stroke="url(#enx)" stroke-width="2.4" stroke-linecap="round"/></svg></span><i class="enaex-bar"></i></span><span class="pill">D&amp;B</span><span class="app-version" title="Identificador da versão do código carregado">v2026.12.25.16</span></div></header>
+    <header class="masthead"><svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient><clipPath id="bmc"><rect width="44" height="44" rx="12"/></clipPath></defs><rect width="44" height="44" rx="12" fill="url(#bm)"/><g clip-path="url(#bmc)"><circle class="bm-shock" cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="1.6"/></g><g class="bm-x" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M13 13L22 22"/><path d="M31 13L22 22"/><path d="M13 31L22 22"/><path d="M31 31L22 22"/></g><g fill="#fff"><circle class="bm-edge" style="--d:1" cx="22" cy="13" r="1.7"/><circle class="bm-edge" style="--d:1" cx="13" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="31" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="22" cy="31" r="1.7"/><circle class="bm-dot" style="--d:0" cx="13" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="31" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="13" cy="31" r="3"/><circle class="bm-dot" style="--d:2" cx="31" cy="31" r="3"/></g><circle cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="22" r="1.8" fill="#fff"/></svg><div class="brand-text"><h1 aria-label="Blastmap X"><span aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">l</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">s</span><span class="ch" style="--i:4">t</span><span class="ch" style="--i:5">m</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">p</span></span><span class="bx" aria-hidden="true">X</span></h1><p>Malha de perfuração em Serra Norte</p></div><div class="brand-side"><span class="enaex" role="img" aria-label="ENAEX"><span class="enaex-word">ENAE<svg class="enaex-x" viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="enx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient></defs><path d="M10.5 1.5L1.5 10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M1.5 1.5L10.5 10.5" stroke="url(#enx)" stroke-width="2.4" stroke-linecap="round"/></svg></span><i class="enaex-bar"></i></span><span class="pill">D&amp;B</span><span class="app-version" title="Identificador da versão do código carregado">v2026.12.25.17</span></div></header>
 
     <div class="tab-bar">
         <button type="button" class="tab-btn active" id="tabBtnMapa">Mapa</button>
@@ -897,8 +903,9 @@ canvas{width:100%;height:100%;display:block}
                         seen.add(key);
                     }
                     if (label) {
-                        if (!labelSources.has(label)) labelSources.set(label, new Set());
-                        labelSources.get(label).add(s.id);
+                        const normalizedLabel = label.toUpperCase();
+                        if (!labelSources.has(normalizedLabel)) labelSources.set(normalizedLabel, new Set());
+                        labelSources.get(normalizedLabel).add(s.id);
                     }
                     out.ids.push(s.ids[i]);
                     out.depths.push(s.depths[i]);
@@ -916,9 +923,10 @@ canvas{width:100%;height:100%;display:block}
             document.getElementById('txtCoords').value = out.coords.join('\n');
             csvLastBuilt = csvTxtSnapshot();
 
-            let clashes = 0;
-            labelSources.forEach(set => { if (set.size > 1) clashes++; });
-            return { dupes, clashes, total: out.coords.length };
+            const clashIds = [];
+            labelSources.forEach((set, label) => { if (set.size > 1) clashIds.push(label); });
+            clashIds.sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+            return { dupes, clashes: clashIds.length, clashIds, total: out.coords.length };
         }
 
         // Título da imagem: nomes dos arquivos juntos ("A + B"), a menos que o
@@ -1038,7 +1046,12 @@ canvas{width:100%;height:100%;display:block}
             }
 
             const info = rebuildTextFromSources();
-            if (info.dupes) msgs.push(`<div style="color:#fbbf24;margin-top:6px;">${info.dupes} furo(s) repetido(s) entre os arquivos (mesmo ID e mesma posição) — contados uma vez só.</div>`);
+            if (info.clashes) {
+                msgs.push(
+                    `<details class="csv-clash-warning"><summary>⚠ ${info.clashes} ID(s) repetido(s) em posições diferentes</summary><div class="csv-clash-ids">${info.clashIds.map(id => esc(id)).join(' · ')}</div></details>`
+                );
+            }
+            if (info.dupes) msgs.push(`<div style="color:#fbbf24;margin-top:6px;">${info.dupes} furo(s) sobreposto(s) — contados uma vez só.</div>`);
             updateCsvAutoTitle();
             renderCsvList();
             logEl.innerHTML = msgs.join('');
