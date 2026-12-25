@@ -94,7 +94,7 @@ input[type=checkbox]:checked{background:#f4f4f6 url("data:image/svg+xml,%3Csvg x
 .csv-del:hover{background:rgba(255,97,97,.2)}
 .csv-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--fg-3)}
 .csv-clear{background:none;border:0;color:var(--red);font-size:12.5px;cursor:pointer;padding:4px 2px}
-#logBox{background:#0c0c0d;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.55 var(--mono);color:var(--fg-3);min-height:42px}
+ #logBox:empty{display:none}\n#logBox{background:#0c0c0d;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.55 var(--mono);color:var(--fg-3);min-height:42px}
 
 button{font-family:var(--sans)}
 .btn-main{width:100%;padding:13px 18px;background:#f4f4f6;color:#18191a;font-size:14.5px;font-weight:600;border:0;border-radius:999px;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 8px 24px -8px rgba(255,255,255,.25);transition:background .15s,transform .1s}
@@ -246,7 +246,7 @@ canvas{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-    <header class="masthead"><svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient><clipPath id="bmc"><rect width="44" height="44" rx="12"/></clipPath></defs><rect width="44" height="44" rx="12" fill="url(#bm)"/><g clip-path="url(#bmc)"><circle class="bm-shock" cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="1.6"/></g><g class="bm-x" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M13 13L22 22"/><path d="M31 13L22 22"/><path d="M13 31L22 22"/><path d="M31 31L22 22"/></g><g fill="#fff"><circle class="bm-edge" style="--d:1" cx="22" cy="13" r="1.7"/><circle class="bm-edge" style="--d:1" cx="13" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="31" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="22" cy="31" r="1.7"/><circle class="bm-dot" style="--d:0" cx="13" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="31" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="13" cy="31" r="3"/><circle class="bm-dot" style="--d:2" cx="31" cy="31" r="3"/></g><circle cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="22" r="1.8" fill="#fff"/></svg><div class="brand-text"><h1 aria-label="Blastmap X"><span aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">l</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">s</span><span class="ch" style="--i:4">t</span><span class="ch" style="--i:5">m</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">p</span></span><span class="bx" aria-hidden="true">X</span></h1><p>Malha de perfuração em Serra Norte</p></div><div class="brand-side"><span class="enaex" role="img" aria-label="ENAEX"><span class="enaex-word">ENAE<svg class="enaex-x" viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="enx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient></defs><path d="M10.5 1.5L1.5 10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M1.5 1.5L10.5 10.5" stroke="url(#enx)" stroke-width="2.4" stroke-linecap="round"/></svg></span><i class="enaex-bar"></i></span><span class="pill">D&amp;B</span><span class="app-version" title="Identificador da versão do código carregado">v2026.12.25.8</span></div></header>
+    <header class="masthead"><svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient><clipPath id="bmc"><rect width="44" height="44" rx="12"/></clipPath></defs><rect width="44" height="44" rx="12" fill="url(#bm)"/><g clip-path="url(#bmc)"><circle class="bm-shock" cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="1.6"/></g><g class="bm-x" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M13 13L22 22"/><path d="M31 13L22 22"/><path d="M13 31L22 22"/><path d="M31 31L22 22"/></g><g fill="#fff"><circle class="bm-edge" style="--d:1" cx="22" cy="13" r="1.7"/><circle class="bm-edge" style="--d:1" cx="13" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="31" cy="22" r="1.7"/><circle class="bm-edge" style="--d:2" cx="22" cy="31" r="1.7"/><circle class="bm-dot" style="--d:0" cx="13" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="31" cy="13" r="3"/><circle class="bm-dot" style="--d:1" cx="13" cy="31" r="3"/><circle class="bm-dot" style="--d:2" cx="31" cy="31" r="3"/></g><circle cx="22" cy="22" r="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="22" r="1.8" fill="#fff"/></svg><div class="brand-text"><h1 aria-label="Blastmap X"><span aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">l</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">s</span><span class="ch" style="--i:4">t</span><span class="ch" style="--i:5">m</span><span class="ch" style="--i:6">a</span><span class="ch" style="--i:7">p</span></span><span class="bx" aria-hidden="true">X</span></h1><p>Malha de perfuração em Serra Norte</p></div><div class="brand-side"><span class="enaex" role="img" aria-label="ENAEX"><span class="enaex-word">ENAE<svg class="enaex-x" viewBox="0 0 12 12" aria-hidden="true"><defs><linearGradient id="enx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset="1" stop-color="#d72a2a"/></linearGradient></defs><path d="M10.5 1.5L1.5 10.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M1.5 1.5L10.5 10.5" stroke="url(#enx)" stroke-width="2.4" stroke-linecap="round"/></svg></span><i class="enaex-bar"></i></span><span class="pill">D&amp;B</span><span class="app-version" title="Identificador da versão do código carregado">v2026.12.25.9</span></div></header>
 
     <div class="tab-bar">
         <button type="button" class="tab-btn active" id="tabBtnMapa">Mapa</button>
@@ -256,11 +256,8 @@ canvas{width:100%;height:100%;display:block}
 
     <div id="tabMapa">
     <div class="card">
-        <div class="card-title">Dados de entrada</div>
         <div id="csvDrop">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg><div class="csv-title">Toque para selecionar os CSVs da Blastscout</div>
-            <div class="csv-sub">ou arraste os arquivos aqui · pode escolher vários e adicionar mais depois</div>
-            <input type="file" id="csvFile" multiple hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>            <input type="file" id="csvFile" multiple hidden>
         </div>
         <div id="csvFileList"></div>
         <div id="csvImportLog"></div>
@@ -288,7 +285,7 @@ canvas{width:100%;height:100%;display:block}
             </div>
         </div>
 
-        <div id="logBox" aria-live="polite">Importe um arquivo CSV para carregar a malha.</div>
+        <div id="logBox" aria-live="polite"></div>
     </div>
 
     <div class="card">
@@ -967,7 +964,7 @@ canvas{width:100%;height:100%;display:block}
             initCanvasSize();
             try { photoDataChanged(); } catch (e) { /* foto ainda sem dados */ }
             document.getElementById('csvImportLog').innerHTML = '';
-            logBox.innerText = 'Importe um arquivo CSV para carregar a malha.';
+            logBox.innerText = '';
         }
 
         function removeCsvSource(id) {
